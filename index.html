@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dragon Legends Online</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050509;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ isolation:isolate;overflow-x:hidden
+}
+#dragonBattle{
+ position:fixed;inset:0;overflow:hidden;
+ pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at center,#321044,#050509 80%)
+}
+.flyingDragon{
+ position:absolute;font-size:clamp(65px,10vw,110px)
+}
+.dragonOne{
+ top:15%;left:4%;filter:drop-shadow(0 0 25px #ff3b00);
+ animation:dragonFly 8s ease-in-out infinite alternate
+}
+.dragonTwo{
+ top:60%;right:4%;filter:drop-shadow(0 0 25px #00d9ff);
+ animation:dragonFlyBack 9s ease-in-out infinite alternate
+}
+.battleSparks{
+ position:absolute;top:42%;left:40%;font-size:40px;
+ animation:sparks 1s infinite alternate
+}
+@keyframes dragonFly{
+ from{transform:translate(0,0) rotate(-8deg)}
+ to{transform:translate(65vw,20vh) rotate(12deg)}
+}
+@keyframes dragonFlyBack{
+ from{transform:scaleX(-1) translate(0,0)}
+ to{transform:scaleX(-1) translate(-65vw,-25vh)}
+}
+@keyframes sparks{
+ from{opacity:.3;transform:scale(.8)}
+ to{opacity:1;transform:scale(1.5)}
+}
+
+/* DHRUV PIG */
+#pigWorld{position:absolute;inset:0;overflow:hidden}
+.pigRunner{
+ position:absolute;left:-190px;top:70%;
+ width:150px;height:125px;
+ animation:pigJourney 19s linear infinite
+}
+.pigTag{
+ position:absolute;top:-5px;left:50%;
+ transform:translateX(-50%);
+ white-space:nowrap;padding:6px 13px;
+ border:1px solid #ffcf70;border-radius:8px;
+ background:linear-gradient(135deg,#38120a,#8c2e0e);
+ color:#fff3c4;font-size:12px;font-weight:900;
+ letter-spacing:2px;
+ box-shadow:0 0 12px #ff6b24;
+ animation:tagGlow 1.3s infinite alternate
+}
+.pigCharacter{
+ position:absolute;top:32px;left:25px;
+ width:95px;height:75px;
+ animation:pigBounce .32s infinite alternate;
+ filter:drop-shadow(0 0 12px #ff9a50)
+}
+.pigEmoji{
+ position:absolute;inset:0;font-size:72px;
+ line-height:75px;text-align:center
+}
+.pigLegs{
+ position:absolute;left:28px;bottom:-4px;
+ font-size:25px;letter-spacing:8px;
+ animation:legRun .22s infinite alternate
+}
+.pigDust{
+ position:absolute;left:0;bottom:8px;
+ font-size:19px;animation:dustRun .6s infinite
+}
+.pigDust.two{left:12px;bottom:22px;animation-delay:.3s}
+@keyframes pigJourney{
+ 0%{left:-190px;top:72%}
+ 20%{top:62%}
+ 40%{top:76%}
+ 60%{top:58%}
+ 80%{top:70%}
+ 100%{left:calc(100vw + 190px);top:64%}
+}
+@keyframes pigBounce{
+ from{transform:translateY(0) rotate(-3deg)}
+ to{transform:translateY(-10px) rotate(4deg)}
+}
+@keyframes legRun{
+ from{transform:rotate(-18deg)}
+ to{transform:rotate(18deg)}
+}
+@keyframes dustRun{
+ 0%{opacity:0;transform:translateX(0) scale(.5)}
+ 50%{opacity:.8}
+ 100%{opacity:0;transform:translateX(-35px) scale(1.5)}
+}
+@keyframes tagGlow{
+ from{box-shadow:0 0 7px #ff6b24}
+ to{box-shadow:0 0 18px #ffbd4a}
+}
+
+/* INTERFACE */
+header{
+ padding:17px;background:rgba(16,27,18,.92);
+ border-bottom:2px solid #65e63d
+}
+h1{color:#8bff55;letter-spacing:3px;margin:5px}
+.panel{
+ max-width:650px;margin:15px auto;padding:12px;
+ background:rgba(5,5,9,.78);border-radius:15px;
+ border:1px solid #315c37
+}
+button{
+ padding:10px 12px;background:#1b3020;
+ border:1px solid #69d947;border-radius:8px;
+ color:white;font-weight:bold;cursor:pointer;margin:3px
+}
+button.selected{background:#7aee48;color:#071007}
+.main{
+ background:#7aee48;color:#071007;
+ padding:13px 25px;font-size:16px
+}
+input{
+ padding:11px;border-radius:7px;
+ border:1px solid #65e63d;margin:5px;
+ max-width:90%
+}
+#playerProfile,#multiplayer{
+ margin:15px auto;padding:15px;max-width:500px;
+ background:rgba(15,25,18,.95);
+ border:1px solid #65e63d;border-radius:12px
+}
+#playerID,#roomStatus{
+ font-size:13px;color:#aaff70;overflow-wrap:anywhere
+}
+.skins{
+ display:flex;gap:7px;justify-content:center;
+ flex-wrap:wrap;margin:12px
+}
+.stats{color:#b8ff91;margin:10px}
+#message{min-height:22px;color:#c6ff9e}
+.small{font-size:13px;color:#9bb39e;line-height:1.8}
+canvas{
+ width:400px;height:400px;max-width:94vw;
+ border:3px solid #65e63d;border-radius:12px;
+ box-shadow:0 0 22px #265e2c;background:#142419
+}
+body>:not(#dragonBattle){position:relative;z-index:1}
+</style>
+</head>
+
+<body>
+
+<div id="dragonBattle">
+ <div class="flyingDragon dragonOne">🐉</div>
+ <div class="flyingDragon dragonTwo">🐉</div>
+ <div class="battleSparks">🔥 ✨ ⚡ 🔥</div>
+ <div id="pigWorld">
+  <div class="pigRunner">
+   <div class="pigTag">DHRUV PIG</div>
+   <div class="pigCharacter">
+    <div class="pigEmoji">🐷</div>
+    <div class="pigLegs">🐾 🐾</div>
+   </div>
+   <div class="pigDust">💨</div>
+   <div class="pigDust two">✨</div>
+  </div>
+ </div>
+</div>
+
+<div id="playerProfile">
+ <h2>🐉 MY DRAGON PROFILE</h2>
+ <input id="playerName" maxlength="16" placeholder="Enter your username">
+ <button onclick="savePlayer()">CREATE PLAYER</button>
+ <p id="playerID"></p>
+</div>
+
+<div id="multiplayer">
+ <h2>🌐 ONLINE MULTIPLAYER</h2>
+ <p>Create a room or join your friend's room code.</p>
+ <button class="main" onclick="createRoom()">CREATE ROOM</button>
+ <br>
+ <input id="roomCodeInput" maxlength="6" placeholder="ENTER 6-LETTER CODE">
+ <button onclick="joinRoom()">JOIN ROOM</button>
+ <br>
+ <button onclick="leaveRoom()">LEAVE ROOM</button>
+ <p id="roomStatus">Not connected to a room.</p>
+ <div id="onlinePlayers">No players yet.</div>
+</div>
+
+<header>
+ <h1>🐉 DRAGON LEGENDS</h1>
+ <div>ELEMENTAL BATTLE EDITION</div>
+</header>
+
+<div class="panel">
+ <h2>Choose Your Dragon</h2>
+ <div class="skins">
+  <button class="selected" onclick="chooseSkin(0,this)">💚 Emerald</button>
+  <button onclick="chooseSkin(1,this)">🔥 Inferno</button>
+  <button onclick="chooseSkin(2,this)">❄️ Ice</button>
+  <button onclick="chooseSkin(3,this)">🌑 Shadow</button>
+  <button onclick="chooseSkin(4,this)">👑 Golden</button>
+ </div>
+
+ <div class="stats">
+  Score: <b id="score">0</b> |
+  Dragon: <b id="dragonName">Emerald</b> |
+  Flame: <b id="flameName">Nature</b>
+ </div>
+
+ <canvas id="game" width="400" height="400"></canvas>
+ <h3 id="message">Destroy obstacles with your elemental flame!</h3>
+ <button class="main" onclick="restart()">START / RETRY</button>
+ <p class="small">
+  ARROW KEYS = MOVE<br>
+  SPACE = SHOOT ELEMENTAL FLAME<br>
+  Your online friend's dragon appears in the arena.
+ </p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+/* FIREBASE */
+
+const firebaseConfig={
+ apiKey:"AIzaSyCFFC4QNxfQr5MQ8qpsIOU_oG1z_keGcoM",
+ authDomain:"dragon-legends-aa2bc.firebaseapp.com",
+ databaseURL:"https://dragon-legends-aa2bc-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"dragon-legends-aa2bc",
+ storageBucket:"dragon-legends-aa2bc.firebasestorage.app",
+ messagingSenderId:"449205346959",
+ appId:"1:449205346959:web:8b605d0508bf1ca526c6fa",
+ measurementId:"G-FH1D6JZBCG"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const database=firebase.database();
+
+let currentPlayer=null;
+let currentRoom=null;
+let roomListener=null;
+let opponent=null;
+let myUser=null;
+let onlineReady=false;
+
+auth.signInAnonymously()
+ .then(result=>{
+  myUser=result.user;
+  onlineReady=true;
+  console.log("Connected to Dragon Legends Firebase!");
+ })
+ .catch(error=>{
+  console.error(error);
+  document.getElementById("roomStatus").textContent=
+   "Firebase connection error: "+error.message;
+ });
+
+/* PROFILE */
+
+async function savePlayer(){
+ const username=document.getElementById("playerName").value.trim();
+
+ if(username.length<3||username.length>16){
+  alert("Username must be 3–16 characters!");
+  return;
+ }
+
+ if(!onlineReady||!myUser){
+  alert("Please wait for Firebase to connect.");
+  return;
+ }
+
+ currentPlayer={uid:myUser.uid,username:username};
+
+ try{
+  await database.ref("players/"+myUser.uid).set(currentPlayer);
+  document.getElementById("playerID").textContent=
+   "Your Player ID: "+myUser.uid;
+  alert("Player created successfully!");
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+/* MULTIPLAYER ROOM SYSTEM */
+
+function makeRoomCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+async function createRoom(){
+ if(!onlineReady||!myUser){
+  alert("Wait for Firebase to connect first.");
+  return;
+ }
+ if(!currentPlayer){
+  alert("Create your player profile first!");
+  return;
+ }
+
+ const code=makeRoomCode();
+ await connectToRoom(code,true);
+}
+
+async function joinRoom(){
+ if(!onlineReady||!myUser){
+  alert("Wait for Firebase to connect first.");
+  return;
+ }
+ if(!currentPlayer){
+  alert("Create your player profile first!");
+  return;
+ }
+
+ const code=document.getElementById("roomCodeInput").value
+  .trim().toUpperCase();
+
+ if(!/^[A-Z0-9]{6}$/.test(code)){
+  alert("Enter a valid 6-character room code.");
+  return;
+ }
+
+ const roomPlayers=await database.ref("rooms/"+code+"/players").once("value");
+
+ if(!roomPlayers.exists()){
+  alert("Room not found. Check the code with your friend.");
+  return;
+ }
+
+ const count=Object.keys(roomPlayers.val()).length;
+ if(count>=2 && !roomPlayers.hasChild(myUser.uid)){
+  alert("This room already has 2 players.");
+  return;
+ }
+
+ await connectToRoom(code,false);
+}
+
+async function connectToRoom(code,isHost){
+ await leaveRoom();
+
+ currentRoom=code;
+
+ const myRef=database.ref(
+  "rooms/"+code+"/players/"+myUser.uid
+ );
+
+ const startData={
+  uid:myUser.uid,
+  username:currentPlayer.username,
+  x:snake[0].x,
+  y:snake[0].y,
+  skin:skin,
+  score:score,
+  alive:true,
+  updatedAt:firebase.database.ServerValue.TIMESTAMP
+ };
+
+ try{
+  await myRef.set(startData);
+  myRef.onDisconnect().remove();
+
+  roomListener=database.ref("rooms/"+code+"/players");
+
+  roomListener.on("value",snapshot=>{
+   opponent=null;
+   const players=snapshot.val()||{};
+
+   Object.values(players).forEach(player=>{
+    if(player.uid!==myUser.uid){
+     opponent=player;
+    }
+   });
+
+   showOnlinePlayers(players);
+   draw(performance.now());
+  });
+
+  document.getElementById("roomStatus").textContent=
+   (isHost?"Room created!":"Joined room!")+" CODE: "+code+
+   " — Share this code with your friend.";
+
+ }catch(error){
+  currentRoom=null;
+  alert("Could not connect: "+error.message);
+ }
+}
+
+async function leaveRoom(){
+ if(roomListener){
+  roomListener.off();
+  roomListener=null;
+ }
+
+ if(currentRoom&&myUser){
+  try{
+   await database.ref(
+    "rooms/"+currentRoom+"/players/"+myUser.uid
+   ).remove();
+  }catch(error){
+   console.log(error);
+  }
+ }
+
+ currentRoom=null;
+ opponent=null;
+
+ document.getElementById("roomStatus").textContent=
+  "Not connected to a room.";
+
+ document.getElementById("onlinePlayers").textContent=
+  "No players yet.";
+
+ draw(performance.now());
+}
+
+function showOnlinePlayers(players){
+ const list=document.getElementById("onlinePlayers");
+ const values=Object.values(players);
+
+ list.innerHTML="";
+
+ values.forEach(player=>{
+  const line=document.createElement("p");
+  line.textContent=
+   (player.uid===myUser.uid?"🟢 YOU: ":"🐉 OPPONENT: ")+
+   player.username+" | Score: "+(player.score||0);
+  list.appendChild(line);
+ });
+}
+
+function sendMyPosition(){
+ if(!currentRoom||!myUser||!currentPlayer||!snake.length) return;
+
+ database.ref(
+  "rooms/"+currentRoom+"/players/"+myUser.uid
+ ).update({
+  username:currentPlayer.username,
+  x:snake[0].x,
+  y:snake[0].y,
+  skin:skin,
+  score:score,
+  alive:running,
+  updatedAt:firebase.database.ServerValue.TIMESTAMP
+ }).catch(error=>console.log("Position update:",error));
+}
+
+/* GAME */
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const profiles=[
+ {name:"Emerald",flame:"Nature",body:"#65db39",head:"#aaff62",spike:"#dfff80",shot:"#69ff42",damage:1},
+ {name:"Inferno",flame:"Fire",body:"#db421c",head:"#ff873b",spike:"#ffe05b",shot:"#ff5b12",damage:2},
+ {name:"Ice",flame:"Frost",body:"#42bce9",head:"#a5edff",spike:"#e9ffff",shot:"#66eaff",damage:1},
+ {name:"Shadow",flame:"Dark",body:"#624078",head:"#ad72d4",spike:"#e0aaff",shot:"#9a35db",damage:1},
+ {name:"Golden",flame:"Solar",body:"#bd9228",head:"#ffe18a",spike:"#fff1a5",shot:"#fff05a",damage:2}
+];
+
+let skin=0;
+let snake=[];
+let food=null;
+let obstacles=[];
+let shots=[];
+let dx=1,dy=0;
+let score=0;
+let running=false;
+let lastMove=0;
+let delay=125;
+let animation=null;
+let fireUntil=0;
+let lastShot=0;
+
+function chooseSkin(n,button){
+ skin=n;
+ document.querySelectorAll(".skins button")
+  .forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ document.getElementById("dragonName").textContent=profiles[n].name;
+ document.getElementById("flameName").textContent=profiles[n].flame;
+ sendMyPosition();
+ draw(performance.now());
+}
+
+function randomEmpty(){
+ let p,tries=0;
+ do{
+  p={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+  tries++;
+ }while(tries<100&&(
+  snake.some(s=>s.x===p.x&&s.y===p.y)||
+  obstacles.some(o=>o.x===p.x&&o.y===p.y)||
+  (food&&food.x===p.x&&food.y===p.y)
+ ));
+ return p;
+}
+
+function restart(){
+ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+ obstacles=[];
+ shots=[];
+ food=null;
+ dx=1;dy=0;score=0;delay=125;
+ running=true;lastMove=0;fireUntil=0;lastShot=0;
+
+ for(let i=0;i<13;i++){
+  const p=randomEmpty();
+  obstacles.push({x:p.x,y:p.y,hp:2,kind:i%3});
+ }
+
+ food=randomEmpty();
+ document.getElementById("score").textContent=0;
+ document.getElementById("message").textContent=
+  "Your elemental adventure begins!";
+
+ sendMyPosition();
+
+ if(!animation) animation=requestAnimationFrame(loop);
+}
+
+function drawBackground(){
+ for(let y=0;y<400;y+=20){
+  for(let x=0;x<400;x+=20){
+   ctx.fillStyle=((x+y)/20)%2===0?"#14251a":"#192c20";
+   ctx.fillRect(x,y,20,20);
+  }
+ }
+}
+
+function drawObstacle(o){
+ const x=o.x*20,y=o.y*20;
+ if(o.kind===0){
+  ctx.fillStyle="#626b62";ctx.fillRect(x+2,y+3,16,15);
+  ctx.fillStyle="#89918a";ctx.fillRect(x+5,y+2,8,4);
+  ctx.strokeStyle="#303a32";ctx.strokeRect(x+2,y+3,16,15);
+ }else if(o.kind===1){
+  ctx.fillStyle="#385e38";ctx.fillRect(x+2,y+2,16,16);
+  ctx.strokeStyle="#9ac45d";ctx.lineWidth=2;
+  ctx.strokeRect(x+4,y+4,12,12);
+ }else{
+  ctx.fillStyle="#49365c";ctx.fillRect(x+2,y+2,16,16);
+  ctx.strokeStyle="#ba75ed";ctx.strokeRect(x+3,y+3,14,14);
+ }
+ ctx.fillStyle="white";ctx.font="10px Arial";
+ ctx.fillText(o.hp,x+7,y+13);
+}
+
+function drawFood(){
+ let x=food.x*20+10,y=food.y*20+11;
+ ctx.fillStyle="#f32935";ctx.beginPath();
+ ctx.arc(x-3,y,7,0,Math.PI*2);
+ ctx.arc(x+3,y,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#73ff4a";ctx.fillRect(x-1,y-12,3,6);
+}
+
+function drawSpike(p){
+ ctx.fillStyle=profiles[skin].spike;
+ ctx.beginPath();
+ ctx.moveTo(p.x*20+5,p.y*20+6);
+ ctx.lineTo(p.x*20+10,p.y*20-5);
+ ctx.lineTo(p.x*20+15,p.y*20+6);
+ ctx.fill();
+}
+
+function drawHead(p,playerSkin,directionX,directionY){
+ const c=profiles[playerSkin]||profiles[0];
+ ctx.save();
+ ctx.translate(p.x*20+10,p.y*20+10);
+ ctx.rotate(Math.atan2(directionY,directionX));
+ ctx.fillStyle=c.head;ctx.beginPath();
+ ctx.ellipse(0,0,12,10,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=c.body;ctx.beginPath();
+ ctx.ellipse(9,0,7,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=c.spike;ctx.beginPath();
+ ctx.moveTo(-5,-7);ctx.lineTo(-11,-17);ctx.lineTo(2,-9);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(-5,7);ctx.lineTo(-11,17);ctx.lineTo(2,9);ctx.fill();
+ ctx.fillStyle="white";ctx.beginPath();
+ ctx.arc(3,-5,3,0,Math.PI*2);ctx.arc(3,5,3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ff3030";ctx.beginPath();
+ ctx.arc(4,-5,1.5,0,Math.PI*2);ctx.arc(4,5,1.5,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawShot(s){
+ const c=profiles[skin].shot;
+ ctx.save();
+ ctx.translate(s.x*20+10,s.y*20+10);
+ ctx.rotate(Math.atan2(s.dy,s.dx));
+ ctx.fillStyle=c;ctx.beginPath();
+ ctx.moveTo(13,0);
+ ctx.quadraticCurveTo(0,-10,-9,-5);
+ ctx.quadraticCurveTo(-3,0,-9,5);
+ ctx.quadraticCurveTo(3,9,13,0);ctx.fill();
+ ctx.restore();
+}
+
+function drawFire(now){
+ if(now>fireUntil||!snake.length)return;
+ ctx.save();
+ ctx.translate(snake[0].x*20+10,snake[0].y*20+10);
+ ctx.rotate(Math.atan2(dy,dx));
+ ctx.fillStyle=profiles[skin].shot;ctx.globalAlpha=.7;
+ ctx.beginPath();ctx.moveTo(9,-7);
+ ctx.quadraticCurveTo(34,-15,48,0);
+ ctx.quadraticCurveTo(34,15,9,7);ctx.fill();
+ ctx.restore();
+}
+
+/* DRAW THE ONLINE OPPONENT */
+
+function drawOpponent(){
+ if(!opponent||typeof opponent.x!="number"||
+    typeof opponent.y!="number")return;
+
+ const c=profiles[opponent.skin]||profiles[0];
+ const x=opponent.x*20+10;
+ const y=opponent.y*20+10;
+
+ ctx.save();
+ ctx.globalAlpha=.9;
+ ctx.fillStyle=c.head;
+ ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=c.body;
+ ctx.beginPath();ctx.arc(x+6,y,5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();
+
+ ctx.font="bold 11px Arial";
+ ctx.textAlign="center";
+ ctx.fillStyle="#ffffff";
+ ctx.shadowColor="#000000";ctx.shadowBlur=5;
+ ctx.fillText(opponent.username||"OPPONENT",x,y-19);
+ ctx.restore();
+}
+
+function draw(now=0){
+ drawBackground();
+ if(food)drawFood();
+ obstacles.forEach(drawObstacle);
+
+ snake.forEach((p,i)=>{
+  if(i===0)return;
+  ctx.fillStyle=profiles[skin].body;
+  ctx.beginPath();ctx.roundRect(p.x*20+2,p.y*20+2,16,16,5);
+  ctx.fill();drawSpike(p);
+ });
+
+ if(snake.length){
+  drawHead(snake[0],skin,dx,dy);
+  drawFire(now);
+ }
+
+ shots.forEach(drawShot);
+ drawOpponent();
+
+ if(!running&&snake.length){
+  ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(0,0,400,400);
+  ctx.fillStyle="#aaff70";ctx.font="bold 29px Arial";
+  ctx.textAlign="center";ctx.fillText("DRAGON SLAIN",200,190);
+  ctx.font="15px Arial";ctx.fillText("Press START / RETRY",200,225);
+ }
+}
+
+function shoot(){
+ if(!running)return;
+ let now=performance.now();
+ if(now-lastShot<250)return;
+ lastShot=now;fireUntil=now+300;
+ shots.push({
+  x:snake[0].x+dx,y:snake[0].y+dy,
+  dx:dx,dy:dy,life:9
+ });
+ document.getElementById("message").textContent=
+  profiles[skin].flame+" flame unleashed!";
+}
+
+function updateShots(){
+ const c=profiles[skin];
+ shots.forEach(s=>{
+  s.x+=s.dx;s.y+=s.dy;s.life--;
+  let hit=obstacles.find(o=>o.x===s.x&&o.y===s.y);
+  if(hit){
+   hit.hp-=c.damage;s.life=0;
+   if(hit.hp<=0){
+    obstacles=obstacles.filter(o=>o!==hit);
+    score+=2;
+    document.getElementById("score").textContent=score;
+    document.getElementById("message").textContent=
+     "Obstacle destroyed! +2 points";
+    sendMyPosition();
+   }else{
+    document.getElementById("message").textContent="🔥 Obstacle hit!";
+   }
+  }
+ });
+ shots=shots.filter(s=>
+  s.life>0&&s.x>=0&&s.x<20&&s.y>=0&&s.y<20
+ );
+}
+
+function move(){
+ const head={x:snake[0].x+dx,y:snake[0].y+dy};
+ const ate=head.x===food.x&&head.y===food.y;
+ const body=ate?snake:snake.slice(0,-1);
+
+ if(head.x<0||head.x>=20||head.y<0||head.y>=20||
+    body.some(p=>p.x===head.x&&p.y===head.y)){
+  endGame("Your dragon has fallen!");return;
+ }
+
+ if(obstacles.some(o=>o.x===head.x&&o.y===head.y)){
+  endGame("A barrier blocked your dragon!");return;
+ }
+
+ snake.unshift(head);
+
+ if(ate){
+  score++;
+  document.getElementById("score").textContent=score;
+  food=randomEmpty();
+  delay=Math.max(65,125-score*2);
+  document.getElementById("message").textContent="Fruit collected!";
+ }else{
+  snake.pop();
+ }
+
+ sendMyPosition();
+}
+
+function endGame(msg){
+ running=false;
+ document.getElementById("message").textContent=msg;
+ sendMyPosition();
+}
+
+function loop(now){
+ if(running&&now-lastMove>=delay){
+  move();updateShots();lastMove=now;
+ }
+ draw(now);
+
+ if(running||now<fireUntil){
+  animation=requestAnimationFrame(loop);
+ }else{
+  animation=null;
+ }
+}
+
+document.addEventListener("keydown",e=>{
+ const k=e.key;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k)){
+  e.preventDefault();
+ }
+ if(k===" "){
+  shoot();
+  if(!animation)animation=requestAnimationFrame(loop);
+ }
+ if(k=== "ArrowUp"&&dy!==1){dx=0;dy=-1;}
+ if(k=== "ArrowDown"&&dy!==-1){dx=0;dy=1;}
+ if(k=== "ArrowLeft"&&dx!==1){dx=-1;dy=0;}
+ if(k=== "ArrowRight"&&dx!==-1){dx=1;dy=0;}
+});
+
+restart();
+</script>
+</body>
+</html>
